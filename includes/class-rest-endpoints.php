@@ -112,7 +112,7 @@ class Kayano_REST_Endpoints {
         foreach ($products as $data) {
             $sku = sanitize_text_field($data['sku'] ?? '');
             if (empty($sku)) {
-                $results['errors'][] = __('SKUが空のデータがスキップされました', 'kayano-inventory-sync');
+                $results['errors'][] = __('Skipped item with empty SKU', 'kayano-inventory-sync');
                 continue;
             }
 

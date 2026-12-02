@@ -4,7 +4,7 @@ Tags: woocommerce, inventory, stock sync, warehouse, multi-channel
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,6 +76,11 @@ Products are matched automatically using their **SKU (Stock Keeping Unit)**. Ple
 Enter only the base domain URL (`https://kayano-ims.com`) without any trailing path such as `/woocommerce`.
 
 == Changelog ==
+
+= 1.0.6 =
+* Standardized all user-facing strings to English for WordPress.org GlotPress compatibility.
+* Added bundled Japanese translation files (ja) and text domain loader.
+* Added plugin screenshots and visual assets.
 
 = 1.0.5 =
 * Sanitized decoded Basic authentication username via sanitize_user() before assigning to $_SERVER['PHP_AUTH_USER'].

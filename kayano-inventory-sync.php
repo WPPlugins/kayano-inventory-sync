@@ -3,7 +3,7 @@
  * Plugin Name: KAYANO Inventory Sync
  * Plugin URI: https://kayano-ims.com
  * Description: Two-way real-time inventory, product, and order synchronization between WooCommerce and the KAYANO Inventory Management System.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('KAYANO_SYNC_VERSION', '1.0.5');
+define('KAYANO_SYNC_VERSION', '1.0.6');
 define('KAYANO_SYNC_PLUGIN_DIR', plugin_dir_path(__FILE__));
 
 $kayano_required_files = [
@@ -40,6 +40,8 @@ class Kayano_Inventory_Sync_Plugin {
     }
 
     public function init() {
+        load_plugin_textdomain('kayano-inventory-sync', false, dirname(plugin_basename(__FILE__)) . '/languages');
+
         if (!class_exists('WooCommerce')) {
             add_action('admin_notices', [$this, 'woocommerce_missing_notice']);
             return;
@@ -56,11 +58,11 @@ class Kayano_Inventory_Sync_Plugin {
     }
 
     public function woocommerce_missing_notice() {
-        echo '<div class="notice notice-error"><p>' . wp_kses_post(__('<strong>KAYANO Inventory Sync</strong> を使用するには、<strong>WooCommerce</strong> プラグインを有効化する必要があります。', 'kayano-inventory-sync')) . '</p></div>';
+        echo '<div class="notice notice-error"><p>' . wp_kses_post(__('<strong>KAYANO Inventory Sync</strong> requires the <strong>WooCommerce</strong> plugin to be activated.', 'kayano-inventory-sync')) . '</p></div>';
     }
 
     public function missing_files_notice() {
-        echo '<div class="notice notice-error"><p>' . wp_kses_post(__('<strong>KAYANO Inventory Sync</strong> の一部ファイル（includesフォルダ内）が不足しているため機能を停止しました。ファイル構成を確認してください。', 'kayano-inventory-sync')) . '</p></div>';
+        echo '<div class="notice notice-error"><p>' . wp_kses_post(__('<strong>KAYANO Inventory Sync</strong> has been deactivated because required files in the includes folder are missing. Please check your plugin installation.', 'kayano-inventory-sync')) . '</p></div>';
     }
 }
 
@@ -114,14 +116,14 @@ add_action('rest_api_init', function() {
                 $order->update_meta_data('_kayano_tracking_numbers', $tracking);
                 $order->save();
                 if (!$should_complete && $prev_trk !== $tracking) {
-                    $order->add_order_note('KAYANO在庫管理システムより追跡番号を登録しました（' . str_replace("\n", ' / ', $tracking) . '）');
+                    $order->add_order_note(sprintf(__('Tracking number registered by KAYANO Inventory System (%s)', 'kayano-inventory-sync'), str_replace("\n", ' / ', $tracking)));
                 }
             }
 
             if ($should_complete && $order->get_status() !== 'completed') {
                 $note = $tracking !== ''
-                    ? 'KAYANO在庫管理システムより発送完了（追跡番号: ' . str_replace("\n", ' / ', $tracking) . '）'
-                    : 'KAYANO在庫管理システムより発送完了';
+                    ? sprintf(__('Shipped via KAYANO Inventory System (Tracking: %s)', 'kayano-inventory-sync'), str_replace("\n", ' / ', $tracking))
+                    : __('Shipped via KAYANO Inventory System', 'kayano-inventory-sync');
                 $order->update_status('completed', $note);
             }
 
@@ -156,7 +158,7 @@ function kayano_render_tracking_html($tracking_raw) {
             $html .= '<div style="margin-bottom:4px;">'
                 . esc_html($carrier) . '：'
                 . '<a href="' . esc_url($url) . '" target="_blank" rel="noopener" style="color:#0056b3;font-weight:bold;text-decoration:underline;">'
-                . esc_html($no) . '（配送状況を確認）</a></div>';
+                . esc_html($no) . ' (' . esc_html__('Track Package', 'kayano-inventory-sync') . ')</a></div>';
         } else {
             $html .= '<div>' . esc_html($line) . '</div>';
         }
@@ -169,7 +171,7 @@ add_action('woocommerce_email_after_order_table', function($order, $sent_to_admi
     $tracking = trim((string) $order->get_meta('_kayano_tracking_numbers'));
     if ($tracking === '') return;
     if ($plain_text) {
-        echo "\n【配送・追跡番号】\n";
+        echo "\n[" . esc_html__('Shipping & Tracking Number', 'kayano-inventory-sync') . "]\n";
         foreach (preg_split('/\r\n|\r|\n/', $tracking) as $line) {
             $line = trim($line);
             if ($line === '') continue;
@@ -184,7 +186,7 @@ add_action('woocommerce_email_after_order_table', function($order, $sent_to_admi
         }
     } else {
         echo '<div style="margin:16px 0;padding:12px 16px;border:1px solid #cce5ff;background:#f4f9ff;border-radius:6px;">';
-        echo '<strong style="display:block;margin-bottom:6px;color:#004085;">配送・お荷物追跡番号</strong>';
+        echo '<strong style="display:block;margin-bottom:6px;color:#004085;">' . esc_html__('Shipping & Package Tracking Number', 'kayano-inventory-sync') . '</strong>';
         echo '<div style="font-size:14px;">' . kayano_render_tracking_html($tracking) . '</div>';
         echo '</div>';
     }
@@ -195,13 +197,13 @@ add_action('woocommerce_order_details_after_order_table', function($order) {
     $tracking = trim((string) $order->get_meta('_kayano_tracking_numbers'));
     if ($tracking === '') return;
     echo '<section class="woocommerce-order-tracking" style="margin:16px 0;padding:12px 16px;border:1px solid #ddd;border-radius:6px;">';
-    echo '<h3>配送・お荷物追跡番号</h3>';
+    echo '<h3>' . esc_html__('Shipping & Package Tracking Number', 'kayano-inventory-sync') . '</h3>';
     echo '<div>' . kayano_render_tracking_html($tracking) . '</div>';
     echo '</section>';
 }, 10, 1);
 
 function kayano_add_order_tracking_column($columns) {
-    $columns['kayano_tracking'] = '配送・追跡番号';
+    $columns['kayano_tracking'] = __('Shipping & Tracking', 'kayano-inventory-sync');
     return $columns;
 }
 add_filter('manage_edit-shop_order_columns', 'kayano_add_order_tracking_column', 20);
@@ -252,16 +254,16 @@ function kayano_render_order_tracking_column($column, $order_or_id) {
             $short_label = $carrier;
             if (strpos($carrier, 'ヤマト') !== false) {
                 $cls = 'kayano-trk-yamato';
-                $short_label = 'ヤマト';
+                $short_label = __('Yamato', 'kayano-inventory-sync');
             } elseif (strpos($carrier, '佐川') !== false) {
                 $cls = 'kayano-trk-sagawa';
-                $short_label = '佐川';
+                $short_label = __('Sagawa', 'kayano-inventory-sync');
             } elseif (strpos($carrier, 'クリックポスト') !== false) {
                 $cls = 'kayano-trk-jpost';
-                $short_label = 'クリックポスト';
+                $short_label = __('Click Post', 'kayano-inventory-sync');
             } elseif (strpos($carrier, '郵便') !== false) {
                 $cls = 'kayano-trk-jpost';
-                $short_label = '日本郵便';
+                $short_label = __('Japan Post', 'kayano-inventory-sync');
             }
             echo '<div class="kayano-trk-row">'
                 . '<span class="kayano-trk-badge ' . $cls . '">' . esc_html($short_label) . '</span>'

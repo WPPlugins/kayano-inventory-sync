@@ -14,7 +14,7 @@ class Kayano_Admin_Settings {
 
     public function add_menu() {
         add_menu_page(
-            __('KAYANO 在庫連携設定', 'kayano-inventory-sync'),
+            __('KAYANO Inventory Sync Settings', 'kayano-inventory-sync'),
             __('KAYANO IMS', 'kayano-inventory-sync'),
             'manage_options',
             'kayano-inventory-sync',
@@ -47,8 +47,8 @@ class Kayano_Admin_Settings {
         wp_enqueue_script('kayano-sync-admin');
 
         $nonce      = wp_create_nonce('kayano_test_nonce');
-        $checking   = esc_js(__('接続確認中...', 'kayano-inventory-sync'));
-        $comm_error = esc_js(__('通信エラーが発生しました。', 'kayano-inventory-sync'));
+        $checking   = esc_js(__('Testing connection...', 'kayano-inventory-sync'));
+        $comm_error = esc_js(__('A communication error occurred.', 'kayano-inventory-sync'));
 
         $inline_js = "
         document.addEventListener('DOMContentLoaded', function() {
@@ -95,17 +95,17 @@ class Kayano_Admin_Settings {
         $api_token     = get_option('kayano_api_token', '');
         $auto_sync     = get_option('kayano_auto_order_sync', 1);
         $wp_rest_base  = rest_url('kayano-sync/v1');
-        $last_sync_log = get_option('kayano_last_sync_log', __('まだ同期履歴はありません。', 'kayano-inventory-sync'));
+        $last_sync_log = get_option('kayano_last_sync_log', __('No sync history yet.', 'kayano-inventory-sync'));
         ?>
         <div class="wrap">
-            <h1><?php esc_html_e('KAYANO 在庫連携設定', 'kayano-inventory-sync'); ?></h1>
-            <p><?php esc_html_e('在庫管理システム「KAYANO」と当サイトのWooCommerceを連携します。プラグインは無料でご利用いただけます。', 'kayano-inventory-sync'); ?></p>
+            <h1><?php esc_html_e('KAYANO Inventory Sync Settings', 'kayano-inventory-sync'); ?></h1>
+            <p><?php esc_html_e('Connect your WooCommerce store with the KAYANO Inventory Management System. This plugin is free to use.', 'kayano-inventory-sync'); ?></p>
 
             <form method="post" action="options.php">
                 <?php settings_fields('kayano_sync_settings_group'); ?>
                 <table class="form-table">
                     <tr>
-                        <th scope="row"><?php esc_html_e('KAYANO サーバーURL', 'kayano-inventory-sync'); ?></th>
+                        <th scope="row"><?php esc_html_e('KAYANO Server URL', 'kayano-inventory-sync'); ?></th>
                         <td>
                             <input type="url" name="kayano_api_base_url" id="kayano_api_base_url" value="<?php echo esc_attr($base_url); ?>" class="regular-text" placeholder="https://kayano-ims.com" required />
                             <p class="description">
@@ -113,7 +113,7 @@ class Kayano_Admin_Settings {
                                 echo wp_kses_post(
                                     sprintf(
                                         /* translators: %s: default URL */
-                                        __('通常は初期値（<code>%s</code>）のままで問題ありません。', 'kayano-inventory-sync'),
+                                        __('Usually, the default value (<code>%s</code>) works fine.', 'kayano-inventory-sync'),
                                         'https://kayano-ims.com/'
                                     )
                                 );
@@ -122,45 +122,45 @@ class Kayano_Admin_Settings {
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><?php esc_html_e('API連携トークン', 'kayano-inventory-sync'); ?></th>
+                        <th scope="row"><?php esc_html_e('API Integration Token', 'kayano-inventory-sync'); ?></th>
                         <td>
                             <input type="password" name="kayano_api_token" id="kayano_api_token" value="<?php echo esc_attr($api_token); ?>" class="regular-text" required />
-                            <p class="description"><?php esc_html_e('KAYANO管理画面の「外部連携 ＞ WooCommerce設定」で発行されたトークンを貼り付けてください。', 'kayano-inventory-sync'); ?></p>
+                            <p class="description"><?php esc_html_e('Paste the token issued in "External Integration > WooCommerce Settings" in the KAYANO admin panel.', 'kayano-inventory-sync'); ?></p>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><?php esc_html_e('注文のリアルタイム自動送信', 'kayano-inventory-sync'); ?></th>
+                        <th scope="row"><?php esc_html_e('Real-time Automatic Order Sync', 'kayano-inventory-sync'); ?></th>
                         <td>
                             <label>
                                 <input type="checkbox" name="kayano_auto_order_sync" value="1" <?php checked(1, $auto_sync); ?> />
-                                <?php esc_html_e('WooCommerceで注文が入った際、自動的にKAYANOへ在庫減算データを送信する', 'kayano-inventory-sync'); ?>
+                                <?php esc_html_e('Automatically send stock deduction data to KAYANO when a WooCommerce order is placed', 'kayano-inventory-sync'); ?>
                             </label>
                         </td>
                     </tr>
                     <tr>
-                        <th scope="row"><?php esc_html_e('接続テスト', 'kayano-inventory-sync'); ?></th>
+                        <th scope="row"><?php esc_html_e('Connection Test', 'kayano-inventory-sync'); ?></th>
                         <td>
-                            <button type="button" id="kayano-test-btn" class="button button-secondary"><?php esc_html_e('KAYANOサーバーと接続テストを実行', 'kayano-inventory-sync'); ?></button>
+                            <button type="button" id="kayano-test-btn" class="button button-secondary"><?php esc_html_e('Test Connection with KAYANO Server', 'kayano-inventory-sync'); ?></button>
                             <span id="kayano-test-result" style="margin-left: 10px; font-weight: bold;"></span>
                         </td>
                     </tr>
                 </table>
-                <?php submit_button(__('設定を保存', 'kayano-inventory-sync')); ?>
+                <?php submit_button(__('Save Settings', 'kayano-inventory-sync')); ?>
             </form>
 
             <hr />
 
-            <h2><?php esc_html_e('KAYANO側へ登録する情報（コピー用）', 'kayano-inventory-sync'); ?></h2>
-            <p><?php esc_html_e('KAYANOの管理画面側に以下のWordPressエンドポイントURLを登録してください。', 'kayano-inventory-sync'); ?></p>
+            <h2><?php esc_html_e('Information to Register in KAYANO (For Copying)', 'kayano-inventory-sync'); ?></h2>
+            <p><?php esc_html_e('Please register the following WordPress endpoint URL in your KAYANO admin panel.', 'kayano-inventory-sync'); ?></p>
             <table class="form-table">
                 <tr>
-                    <th scope="row"><?php esc_html_e('WordPress側 APIベースURL', 'kayano-inventory-sync'); ?></th>
+                    <th scope="row"><?php esc_html_e('WordPress API Base URL', 'kayano-inventory-sync'); ?></th>
                     <td>
                         <input type="text" readonly value="<?php echo esc_attr($wp_rest_base); ?>" class="regular-text" onclick="this.select();" />
                     </td>
                 </tr>
                 <tr>
-                    <th scope="row"><?php esc_html_e('直近の同期ステータス', 'kayano-inventory-sync'); ?></th>
+                    <th scope="row"><?php esc_html_e('Latest Sync Status', 'kayano-inventory-sync'); ?></th>
                     <td>
                         <code><?php echo esc_html($last_sync_log); ?></code>
                     </td>
@@ -173,7 +173,7 @@ class Kayano_Admin_Settings {
         check_ajax_referer('kayano_test_nonce', 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(['message' => __('権限がありません。', 'kayano-inventory-sync')]);
+            wp_send_json_error(['message' => __('Permission denied.', 'kayano-inventory-sync')]);
         }
 
         $raw_url  = isset($_POST['url']) ? sanitize_text_field(wp_unslash($_POST['url'])) : '';
@@ -181,7 +181,7 @@ class Kayano_Admin_Settings {
         $token    = isset($_POST['token']) ? sanitize_text_field(wp_unslash($_POST['token'])) : '';
 
         if (empty($base_url) || empty($token)) {
-            wp_send_json_error(['message' => __('URLとトークンを入力してください。', 'kayano-inventory-sync')]);
+            wp_send_json_error(['message' => __('Please enter the URL and token.', 'kayano-inventory-sync')]);
         }
 
         $response = wp_remote_get($base_url . '/woocommerce/api/wp-sync/verify/', [
@@ -197,7 +197,7 @@ class Kayano_Admin_Settings {
             wp_send_json_error([
                 'message' => sprintf(
                     /* translators: %s: error message */
-                    __('接続失敗: %s', 'kayano-inventory-sync'),
+                    __('Connection failed: %s', 'kayano-inventory-sync'),
                     $response->get_error_message()
                 )
             ]);
@@ -211,19 +211,19 @@ class Kayano_Admin_Settings {
             $raw_org  = $body['organization'] ?? '';
 
             if ($raw_plan === 'Proプラン') {
-                $plan = __('Proプラン', 'kayano-inventory-sync');
+                $plan = __('Pro Plan', 'kayano-inventory-sync');
             } elseif ($raw_plan === '無料プラン' || empty($raw_plan)) {
-                $plan = __('無料プラン', 'kayano-inventory-sync');
+                $plan = __('Free Plan', 'kayano-inventory-sync');
             } else {
                 $plan = $raw_plan;
             }
 
-            $org = str_replace('未設定', __('未設定', 'kayano-inventory-sync'), $raw_org);
+            $org = str_replace('未設定', __('Not set', 'kayano-inventory-sync'), $raw_org);
 
             wp_send_json_success([
                 'message' => sprintf(
                     /* translators: 1: organization name, 2: plan name */
-                    __('接続成功！（組織: %1$s / 現在のプラン: %2$s）', 'kayano-inventory-sync'),
+                    __('Connection successful! (Organization: %1$s / Current Plan: %2$s)', 'kayano-inventory-sync'),
                     esc_html($org),
                     esc_html($plan)
                 )
@@ -231,7 +231,7 @@ class Kayano_Admin_Settings {
         } else {
             $err = $body['error'] ?? sprintf(
                 /* translators: 1: HTTP status code, 2: endpoint URL */
-                __('トークンが無効か、サーバーが応答しませんでした。（HTTP %1$s / 接続先: %2$s）', 'kayano-inventory-sync'),
+                __('Invalid token or the server did not respond. (HTTP %1$s / Endpoint: %2$s)', 'kayano-inventory-sync'),
                 $code,
                 $base_url . '/woocommerce/api/wp-sync/verify/'
             );

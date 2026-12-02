@@ -228,7 +228,7 @@ class Kayano_Order_Webhook {
                 'kayano_last_sync_log',
                 sprintf(
                     /* translators: 1: timestamp, 2: error message */
-                    __('%1$s 送信エラー: cURL error %2$d: %3$s', 'kayano-inventory-sync'),
+                    __('%1$s Send error: cURL error %2$d: %3$s', 'kayano-inventory-sync'),
                     current_time('Y-m-d H:i:s'),
                     $curl_errno,
                     $curl_error
@@ -244,7 +244,7 @@ class Kayano_Order_Webhook {
                 'kayano_last_sync_log',
                 sprintf(
                     /* translators: 1: timestamp, 2: event type, 3: order ID */
-                    __('%1$s 送信成功 (%2$s / 注文#%3$s)', 'kayano-inventory-sync'),
+                    __('%1$s Sync succeeded (%2$s / Order #%3$s)', 'kayano-inventory-sync'),
                     current_time('Y-m-d H:i:s'),
                     $event_type,
                     $order->get_id()
@@ -257,7 +257,7 @@ class Kayano_Order_Webhook {
                 'kayano_last_sync_log',
                 sprintf(
                     /* translators: 1: timestamp, 2: error message */
-                    __('%1$s 同期制限/エラー: %2$s', 'kayano-inventory-sync'),
+                    __('%1$s Sync limit/error: %2$s', 'kayano-inventory-sync'),
                     current_time('Y-m-d H:i:s'),
                     $msg
                 )
